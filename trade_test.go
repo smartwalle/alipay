@@ -2,6 +2,7 @@ package alipay_test
 
 import (
 	"context"
+	"encoding/json"
 	"testing"
 
 	"github.com/smartwalle/alipay/v3"
@@ -45,6 +46,38 @@ func TestClient_TradePagePay(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Log(url)
+}
+
+func TestTradePagePayExtendParams(t *testing.T) {
+	encode := func(params alipay.ExtendParams) map[string]string {
+		t.Helper()
+		var p alipay.TradePagePay
+		p.ExtendParams = &params
+		data, err := json.Marshal(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var request struct {
+			ExtendParams map[string]string `json:"extend_params"`
+		}
+		if err := json.Unmarshal(data, &request); err != nil {
+			t.Fatal(err)
+		}
+		return request.ExtendParams
+	}
+
+	const config = `{"paySolutionScene":"ENTERPRISE_PAY"}`
+	params := encode(alipay.ExtendParams{PaySolution: "E_PAY", PaySolutionConfig: config})
+	if params["paySolution"] != "E_PAY" || params["paySolutionConfig"] != config {
+		t.Fatalf("unexpected B2B extend_params: %v", params)
+	}
+
+	params = encode(alipay.ExtendParams{SysServiceProviderId: "2088"})
+	for _, key := range []string{"paySolution", "paySolutionConfig"} {
+		if _, ok := params[key]; ok {
+			t.Errorf("extend_params should omit unset %s", key)
+		}
+	}
 }
 
 func TestClient_TradePreCreate(t *testing.T) {
