@@ -719,6 +719,9 @@ type ExtendParams struct {
 	SpecifiedSellerName   string `json:"specified_seller_name"`    // 可选 特殊场景下，允许商户指定交易展示的卖家名称
 	OrigTotalAmount       string `json:"orig_total_amount"`        // 可选 外部订单金额。
 	TradeComponentOrderId string `json:"trade_component_order_id"` // 可选 公域商品交易业务订单ID
+
+	PaySolution       string `json:"paySolution,omitempty"`       // B2B 银行转账付款时传 E_PAY
+	PaySolutionConfig string `json:"paySolutionConfig,omitempty"` // B2B 支付配置，企业支付时传 {"paySolutionScene":"ENTERPRISE_PAY"}
 }
 
 type Merchant struct {
